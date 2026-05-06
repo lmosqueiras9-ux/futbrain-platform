@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutBrain Platform ⚽</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#080c10;
+  --bg2:#0d1117;
+  --surface:#141a21;
+  --surface2:#1c242d;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --text:#eef2f7;
+  --muted:rgba(238,242,247,0.45);
+  --brand:#00e5ff;
+  --green:#39d353;
+  --green2:#2ea043;
+  --gold:#f0b429;
+  --red:#f85149;
+  --purple:#a29bfe;
+}
+
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Barlow',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Ambient background glow */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(0,229,255,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(57,211,83,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(162,155,254,0.03) 0%, transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+/* Grid texture */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;
+}
+
+.container{
+  position:relative;z-index:1;
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 1.5rem;
+}
+
+/* ── HERO ── */
+.hero{
+  text-align:center;
+  padding:5rem 1.5rem 3.5rem;
+  position:relative;z-index:1;
+}
+.hero-eyebrow{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:12px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--brand);margin-bottom:1.2rem;
+  opacity:0;animation:fadeUp .6s .1s ease forwards;
+}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(64px,15vw,120px);
+  line-height:.88;letter-spacing:2px;
+  color:var(--text);
+  margin-bottom:.6rem;
+  opacity:0;animation:fadeUp .6s .2s ease forwards;
+}
+.hero-title .accent{
+  background:linear-gradient(135deg,var(--brand),var(--green),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:1.05rem;color:var(--muted);line-height:1.6;
+  max-width:480px;margin:0 auto 2.5rem;
+  opacity:0;animation:fadeUp .6s .3s ease forwards;
+}
+.hero-pills{
+  display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;
+  opacity:0;animation:fadeUp .6s .4s ease forwards;
+}
+.pill{
+  padding:.3rem .9rem;border-radius:20px;font-size:.75rem;font-weight:600;
+  border:1px solid var(--border2);color:var(--muted);background:var(--surface);
+}
+
+/* ── PLATFORM CARDS ── */
+.platforms{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.5rem;
+  padding:1rem 0 5rem;
+}
+@media(max-width:720px){.platforms{grid-template-columns:1fr;}}
+
+.platform-card{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:2rem;
+  cursor:pointer;
+  text-decoration:none;
+  color:inherit;
+  display:block;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+  position:relative;
+  overflow:hidden;
+}
+.platform-card::before{
+  content:'';
+  position:absolute;inset:0;
+  opacity:0;
+  transition:opacity .3s;
+  pointer-events:none;
+}
+.platform-card:hover{transform:translateY(-5px);}
+
+/* FutBrain card */
+.card-futbrain{--card-color:var(--green);}
+.card-futbrain::before{background:radial-gradient(ellipse at 0% 0%,rgba(57,211,83,.09) 0%,transparent 65%);}
+.card-futbrain:hover{border-color:var(--green);box-shadow:0 0 40px rgba(57,211,83,.18);}
+.card-futbrain:hover::before{opacity:1;}
+
+/* GoalDuel card */
+.card-goalduel{--card-color:var(--brand);}
+.card-goalduel::before{background:radial-gradient(ellipse at 0% 0%,rgba(0,229,255,.08) 0%,transparent 65%);}
+.card-goalduel:hover{border-color:var(--brand);box-shadow:0 0 40px rgba(0,229,255,.15);}
+.card-goalduel:hover::before{opacity:1;}
+
+.card-label{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--card-color);margin-bottom:.8rem;font-weight:600;
+}
+.card-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(42px,8vw,62px);
+  line-height:.9;letter-spacing:2px;
+  margin-bottom:.8rem;
+}
+.card-desc{
+  font-size:.9rem;color:var(--muted);line-height:1.6;
+  margin-bottom:1.4rem;
+}
+
+.mini-games{
+  display:flex;flex-direction:column;gap:.45rem;
+  margin-bottom:1.6rem;
+}
+.mini-game{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.5rem .75rem;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--border);
+  border-radius:10px;
+  font-size:.82rem;
+}
+.mini-game .mg-icon{font-size:1rem;flex-shrink:0;}
+.mini-game .mg-name{font-weight:600;flex:1;}
+.mini-game .mg-badge{
+  font-size:.67rem;font-weight:700;padding:.15rem .5rem;
+  border-radius:10px;white-space:nowrap;
+}
+.badge-hard{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.25);}
+.badge-medium{background:rgba(240,180,41,.15);color:var(--gold);border:1px solid rgba(240,180,41,.25);}
+.badge-easy{background:rgba(57,211,83,.15);color:var(--green);border:1px solid rgba(57,211,83,.25);}
+.badge-social{background:rgba(162,155,254,.15);color:var(--purple);border:1px solid rgba(162,155,254,.25);}
+.badge-stream{background:rgba(0,229,255,.12);color:var(--brand);border:1px solid rgba(0,229,255,.25);}
+
+.card-cta{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.65rem 1.4rem;
+  background:var(--card-color);
+  border:none;border-radius:10px;
+  color:#000;font-weight:700;font-size:.9rem;
+  transition:opacity .2s,transform .2s;
+}
+.platform-card:hover .card-cta{opacity:.9;transform:translateX(3px);}
+
+/* ── FOOTER ── */
+.footer{
+  position:relative;z-index:1;
+  text-align:center;
+  padding:2rem 1rem 3rem;
+  color:var(--muted);
+  font-size:.82rem;
+  border-top:1px solid var(--border);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px);}
+  to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-eyebrow">La plataforma de juegos de fútbol</div>
+  <h1 class="hero-title">FUT<span class="accent">BRAIN</span></h1>
+  <p class="hero-sub">Dos plataformas, siete juegos, un solo objetivo: demostrar que sabes más de fútbol que nadie.</p>
+  <div class="hero-pills">
+    <span class="pill">⚽ 7 juegos</span>
+    <span class="pill">📺 Modo Stream</span>
+    <span class="pill">🔗 API en vivo</span>
+    <span class="pill">🌍 Fútbol global</span>
+  </div>
+</section>
+
+<div class="container">
+  <div class="platforms">
+
+    <!-- FutBrain -->
+    <a href="/futbrain/" class="platform-card card-futbrain">
+      <div class="card-label">Plataforma 01</div>
+      <div class="card-name">FutBrain</div>
+      <p class="card-desc">Juegos de conocimiento profundo: conecta jugadores, construye cadenas de traspasos y pon a prueba tu memoria futbolera.</p>
+      <div class="mini-games">
+        <div class="mini-game">
+          <span class="mg-icon">🔗</span>
+          <span class="mg-name">El Puente</span>
+          <span class="mg-badge badge-medium">3 PUENTES</span>
+        </div>
+        <div class="mini-game">
+          <span class="mg-icon">⛓️</span>
+          <span class="mg-name">La Cadena</span>
+          <span class="mg-badge badge-hard">DIFÍCIL</span>
+        </div>
+        <div class="mini-game">
+          <span class="mg-icon">🧠</span>
+          <span class="mg-name">Trivia Fútbol</span>
+          <span class="mg-badge badge-medium">10 PREGUNTAS</span>
+        </div>
+        <div class="mini-game">
+          <span class="mg-icon">📺</span>
+          <span class="mg-name">Modo Stream</span>
+          <span class="mg-badge badge-stream">25 · FOTOS</span>
+        </div>
+      </div>
+      <span class="card-cta">Jugar FutBrain →</span>
+    </a>
+
+    <!-- GoalDuel -->
+    <a href="/goalduel/" class="platform-card card-goalduel">
+      <div class="card-label">Plataforma 02</div>
+      <div class="card-name">GoalDuel</div>
+      <p class="card-desc">Juegos sociales y en vivo con datos reales de la API. Para streams, quedadas y duelos entre amigos.</p>
+      <div class="mini-games">
+        <div class="mini-game">
+          <span class="mg-icon">🕵️</span>
+          <span class="mg-name">El Impostor</span>
+          <span class="mg-badge badge-social">SOCIAL</span>
+        </div>
+        <div class="mini-game">
+          <span class="mg-icon">🗡️</span>
+          <span class="mg-name">El Mentiroso</span>
+          <span class="mg-badge badge-social">SOCIAL</span>
+        </div>
+        <div class="mini-game">
+          <span class="mg-icon">🏟️</span>
+          <span class="mg-name">Arma tu 11</span>
+          <span class="mg-badge badge-medium">TÁCTICA</span>
+        </div>
+        <div class="mini-game">
+          <span class="mg-icon">💰</span>
+          <span class="mg-name">Millonario</span>
+          <span class="mg-badge badge-hard">DIFÍCIL</span>
+        </div>
+        <div class="mini-game">
+          <span class="mg-icon">❓</span>
+          <span class="mg-name">Quiz</span>
+          <span class="mg-badge badge-easy">FÁCIL</span>
+        </div>
+      </div>
+      <span class="card-cta">Jugar GoalDuel →</span>
+    </a>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <p>FutBrain Platform · Hecho con ⚽ y mucho fútbol</p>
+</footer>
+
+</body>
+</html>
