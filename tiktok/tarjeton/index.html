@@ -121,83 +121,14 @@
 </div></div>
 <div id="ui"><button id="pp">⏸</button><input id="scrub" type="range" min="0" step="0.01"><span id="tt"></span></div>
 
+<script src="jornada.js"></script>
 <script>
 /* =====================================================================
-   DATOS DE LA JORNADA — lo único que hay que editar cada semana
+   DATOS: vienen de jornada.js (generado desde jornada.json por render.js)
    ===================================================================== */
-const HANDLE = "@FUTBRAIN";          // tu usuario de TikTok
-const JORNADA = "TOP 7 · 11–14 DIC";   // texto del lower third
-
-const TEAMS = { // abreviatura: [nombre, color de fondo, color de texto]
-  // Premier
-  ARS:["ARSENAL","#ef0107","#fff"], BOU:["BOURNEMOUTH","#da291c","#000"], MCI:["MAN CITY","#6cabdd","#0b1f3a"],
-  CHE:["CHELSEA","#034694","#fff"], BHA:["BRIGHTON","#0057b8","#fff"],    EVE:["EVERTON","#003399","#fff"],
-  LIV:["LIVERPOOL","#c8102e","#f6eb61"], LEE:["LEEDS","#ffffff","#1d428a"], FUL:["FULHAM","#ffffff","#000"],
-  BRE:["BRENTFORD","#e30613","#fff"], HUL:["HULL","#f5a12d","#000"],      TOT:["TOTTENHAM","#ffffff","#132257"],
-  // LaLiga
-  MAL:["MÁLAGA","#0b5aa8","#fff"],  FCB:["BARÇA","#a50044","#ffd400"],    RMA:["REAL MADRID","#ffffff","#2b2a6b"],
-  OSA:["OSASUNA","#c8102e","#0a1f5c"], ATM:["ATLÉTICO","#cb3524","#fff"], VCF:["VALENCIA","#ffffff","#000"],
-  BET:["BETIS","#00954c","#fff"],   RAC:["RACING","#00843d","#fff"],     ELC:["ELCHE","#ffffff","#05642c"],
-  SEV:["SEVILLA","#ffffff","#d81920"], RSO:["REAL SOCIEDAD","#0067b1","#fff"], GET:["GETAFE","#005999","#fff"],
-  DEP:["DEPORTIVO","#1b65b0","#fff"], ATH:["ATHLETIC","#ee2523","#fff"],
-  // Bundesliga
-  BVB:["DORTMUND","#fde100","#000"], FCA:["AUGSBURG","#ba3733","#fff"],  SVW:["BREMEN","#1d9053","#fff"],
-  B04:["LEVERKUSEN","#e32221","#000"], M05:["MAINZ","#c3141e","#fff"],   SCF:["FREIBURG","#000000","#ff2a2a"],
-  TSG:["HOFFENHEIM","#1961b5","#fff"], BAY:["BAYERN","#dc052d","#fff"],  KOE:["KÖLN","#ffffff","#ed1c24"],
-  RBL:["LEIPZIG","#ffffff","#dd0741"],
-  // Serie A
-  LAZ:["LAZIO","#87d8f7","#0b1f3a"], ROM:["ROMA","#8e1f2f","#f0bc42"],   INT:["INTER","#0068a8","#000"],
-  TOR:["TORINO","#8a1e03","#fff"],  NAP:["NAPOLI","#12a0d7","#fff"],     MIL:["MILAN","#fb090b","#000"],
-  COM:["COMO","#003b80","#fff"],    BOL:["BOLOGNA","#a21c26","#fff"],    UDI:["UDINESE","#000000","#fff"],
-  FRO:["FROSINONE","#fde700","#004a99"], JUV:["JUVENTUS","#ffffff","#000"], MON:["MONZA","#e40613","#fff"],
-};
-
-// Orden del vídeo = orden de este array.
-// rank: posición en la tabla de los equipos del top 7 (sale como pastilla bajo el escudo)
-// rows: [local, goles local, goles visitante, visitante, chicana, destacado en rojo?]
-const LEAGUES = [
-  { name:"Premier", sub:"Jornada 15 · Top 7", acc:"#e90052",
-    rank:{ARS:1, MCI:2, BHA:3, LIV:4, BRE:5, HUL:6, LEE:7}, rows:[
-    ["ARS",4,1,"BOU","EL LÍDER NO PERDONA"],
-    ["MCI",3,3,"CHE","PARTIDAZO"],
-    ["BHA",2,1,"EVE","SIGUE EL SUEÑO"],
-    ["LIV",0,0,"LEE","BOSTEZO"],
-    ["FUL",0,2,"BRE","SE CUELA ARRIBA"],
-    ["HUL",2,0,"TOT","SPURS, QUÉ PAPELÓN"],
-  ]},
-  { name:"LaLiga", sub:"Jornada 16 · Top 7", acc:"#ff4b44",
-    rank:{FCB:1, RMA:2, ATM:3, BET:4, SEV:5, RSO:6, ATH:7}, rows:[
-    ["MAL",0,6,"FCB","PASEO EN LA ROSALEDA"],
-    ["RMA",5,0,"OSA","MANITA"],
-    ["ATM",2,2,"VCF","CHOLO, ¿Y ESO?"],
-    ["BET",1,1,"RAC","PUNTITO Y A CASA"],
-    ["ELC",0,0,"SEV","NI UN TIRO"],
-    ["RSO",2,0,"GET","TRÁMITE"],
-    ["DEP",1,1,"ATH","SALVADO POR POCO"],
-  ]},
-  { name:"Bundesliga", sub:"Spieltag 13 · Top 7", acc:"#ff2a3d",
-    rank:{BVB:1, B04:2, SCF:3, BAY:4, RBL:5, SVW:7}, rows:[
-    ["BVB",4,2,"FCA","LÍDER Y SIN FRENO"],
-    ["SVW",0,3,"B04","A DOMICILIO"],
-    ["M05",1,4,"SCF","11 SIN PERDER"],
-    ["TSG",3,1,"BAY","ADIÓS AL INVICTO",true],
-    ["KOE",4,1,"RBL","BAILE EN COLONIA",true],
-  ]},
-  { name:"Serie A", sub:"Giornata 15 · Top 7", acc:"#1e9bff",
-    rank:{LAZ:1, INT:2, MIL:3, ROM:4, COM:5, FRO:6, JUV:7}, rows:[
-    ["LAZ",2,1,"ROM","EL DERBI ES CELESTE"],
-    ["INT",3,3,"TOR","¿Y LA DEFENSA?"],
-    ["NAP",1,1,"MIL","TABLAS"],
-    ["COM",2,1,"BOL","EL COMO VA EN SERIO"],
-    ["UDI",2,3,"FRO","GOL AL 93'"],
-    ["JUV",1,2,"MON","VERGÜENZA EN TURÍN",true],
-  ]},
-];
-
-const HOOK = { lines:["TOP 7","DE 4 LIGAS","NADIE SE SALVA"], victims:["BAY","JUV","RBL"] };
-const MVP   = { team:"LAZ", why:"Ganó el derbi, líder e invicto. Roma, a llorar al Tíber." };
-const CLOWN = { team:"JUV", why:"1–2 en casa contra el Monza. Séptima, a 15 del líder." };
-const CTA   = { q:"¿QUIÉN ESTUVO PEOR?", opts:["BAY","JUV","RBL"] };
+const D = window.DATA;
+const HANDLE = D.handle, JORNADA = D.jornada, TEAMS = D.teams, LEAGUES = D.leagues;
+const HOOK = D.hook, MVP = D.mvp, CLOWN = D.clown, CTA = D.cta;
 
 /* =====================================================================
    MOTOR: todo depende de t (segundos), así el render es frame a frame
@@ -209,7 +140,7 @@ const oCub = x => 1 - Math.pow(1-x,3);
 const oBack = x => { const c=1.9; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
 const iCub = x => x*x*x;
 const mk = (tag, cls, html, parent) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; parent && parent.appendChild(e); return e; };
-const badge = (k, parent, rank) => { const [,bg,fg]=TEAMS[k]; const b=mk("div","badge",k,parent); b.style.background=bg; b.style.color=fg; if (rank) mk("span","rk",rank+"º",b); return b; };
+const badge = (k, parent, rank) => { const [,bg,fg,abbr]=TEAMS[k]; const b=mk("div","badge",abbr||k,parent); b.style.background=bg; b.style.color=fg; if (rank) mk("span","rk",rank+"º",b); return b; };
 
 // línea de tiempo
 const scenes = []; let T = 0;

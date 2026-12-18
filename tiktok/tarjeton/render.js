@@ -1,6 +1,8 @@
 // Renderiza index.html a MP4 1080x1920 a 30 fps, fotograma a fotograma.
-// Uso: node render.js [salida.mp4] [--frames 3,7.5,15]  (--frames saca PNGs de control)
+// Uso: node render.js [salida.mp4] [--data jornada.json] [--frames 3,7.5,15]
+//   --frames saca PNGs de control en vez del vídeo.
 const { chromium } = require("playwright");
+const fs = require("fs");
 const { spawn } = require("child_process");
 const path = require("path");
 
@@ -9,6 +11,22 @@ const args = process.argv.slice(2);
 const out = path.resolve(args.find(a => a.endsWith(".mp4")) || path.join(__dirname, "tarjeton.mp4"));
 const fi = args.indexOf("--frames");
 const stills = fi >= 0 ? args[fi + 1].split(",").map(Number) : null;
+const di = args.indexOf("--data");
+const dataPath = path.resolve(di >= 0 ? args[di + 1] : path.join(__dirname, "jornada.json"));
+
+// Valida los datos antes de renderizar: nada vacío ni "TODO"
+const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+const problems = [];
+const bad = v => v == null || String(v).trim() === "" || /TODO/.test(String(v));
+for (const L of data.leagues) for (const r of L.rows) {
+  if (bad(r[4])) problems.push(`${L.name}: falta chicana en ${r[0]}-${r[3]}`);
+  for (const k of [r[0], r[3]]) if (!data.teams[k]) problems.push(`${L.name}: equipo ${k} sin definir en "teams"`);
+}
+for (const k of ["mvp", "clown"]) { if (bad(data[k]?.why) || !data.teams[data[k]?.team]) problems.push(`falta ${k}`); }
+if (!data.hook?.lines?.length || data.hook.lines.some(bad)) problems.push("falta hook.lines");
+for (const k of [...(data.hook?.victims || []), ...(data.cta?.opts || [])]) if (!data.teams[k]) problems.push(`equipo ${k} sin definir`);
+if (problems.length) { console.error("Datos incompletos:\n - " + problems.join("\n - ")); process.exit(1); }
+fs.writeFileSync(path.join(__dirname, "jornada.js"), "window.DATA = " + JSON.stringify(data) + ";\n");
 
 (async () => {
   const browser = await chromium.launch();
