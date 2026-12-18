@@ -4,7 +4,8 @@ Objetivo: generar el vídeo "Top 7 de 4 ligas" del último finde (viernes a lune
 
 ## Pasos
 
-1. `cd tiktok/tarjeton && node fetch-data.js`
+1. `cd tiktok/tarjeton && NODE_USE_ENV_PROXY=1 node fetch-data.js`
+   - `NODE_USE_ENV_PROXY=1` hace que el `fetch` de Node pase por el proxy de la sesión (que pone la clave).
    - Descarga clasificaciones y resultados de api.football-data.org y escribe `jornada.json`.
    - Si falla por red o por 401/403, **para y avisa**: no inventes resultados ni los rellenes de memoria.
 2. Contrasta con una búsqueda web **al menos** los partidos que vayas a usar para el gancho, el MVP y el payaso.

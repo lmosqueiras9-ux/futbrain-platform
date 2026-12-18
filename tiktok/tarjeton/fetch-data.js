@@ -57,6 +57,8 @@ const NAMES = [
   [/internazionale|inter\b/, "INTER"], [/milan\b/, "MILAN"], [/roma\b/, "ROMA"], [/bayern/, "BAYERN"],
   [/leverkusen/, "LEVERKUSEN"], [/monchengladbach/, "GLADBACH"], [/koln/, "KÖLN"], [/leipzig/, "LEIPZIG"],
   [/real sociedad/, "REAL SOCIEDAD"], [/athletic/, "ATHLETIC"], [/betis/, "BETIS"], [/deportivo/, "DEPORTIVO"],
+  [/brighton/, "BRIGHTON"], [/hull/, "HULL"], [/leeds/, "LEEDS"], [/sevilla/, "SEVILLA"], [/racing/, "RACING"],
+  [/como/, "COMO"], [/newcastle/, "NEWCASTLE"], [/west ham/, "WEST HAM"], [/aston villa/, "ASTON VILLA"],
 ];
 const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
 
@@ -76,13 +78,23 @@ function displayName(team) {
 const iso = d => d.toISOString().slice(0, 10);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function api(p) {
+// Respeta el limitador de la API: lee X-Requests-Available-Minute y X-RequestCounter-Reset
+// y, si se agota el cupo o devuelve 429, espera lo que indica antes de seguir.
+async function api(p, intento = 1) {
   const res = await fetch(API + p, { headers: { "X-Auth-Token": process.env.FOOTBALL_DATA_TOKEN || "proxy" } });
+  const quedan = Number(res.headers.get("x-requests-available-minute"));
+  const reset = Number(res.headers.get("x-requestcounter-reset")) || 60;
+  if (res.status === 429 && intento <= 3) {
+    console.error(`Límite de la API alcanzado; espero ${reset + 1} s…`);
+    await sleep((reset + 1) * 1000);
+    return api(p, intento + 1);
+  }
   if (!res.ok) throw new Error(`football-data ${p} -> HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (Number.isFinite(quedan) && quedan <= 1) await sleep((reset + 1) * 1000);
   return res.json();
 }
 
-async function main(argv = process.argv.slice(2), apiFn = api, pause = 6500) {
+async function main(argv = process.argv.slice(2), apiFn = api, pause = 0) {
   const arg = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
   const top = +arg("--top", 7);
   let hasta = arg("--hasta"), desde = arg("--desde");
